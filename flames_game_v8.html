@@ -1,0 +1,247 @@
+
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Pacifico&family=Nunito:wght@400;600;700&display=swap');
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  .flames-wrap {
+    min-height: 500px;
+    background: linear-gradient(135deg, #ffe0f0 0%, #fff0e6 40%, #e8f0ff 100%);
+    border-radius: 20px; padding: 2rem 1.5rem;
+    font-family: 'Nunito', sans-serif; position: relative; overflow: hidden;
+  }
+  .bg-hearts { position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; }
+  .heart-float { position: absolute; font-size: 1.4rem; opacity: 0.18; animation: floatHeart 6s ease-in-out infinite; }
+  @keyframes floatHeart {
+    0%, 100% { transform: translateY(0) rotate(-10deg); opacity: 0.18; }
+    50% { transform: translateY(-18px) rotate(10deg); opacity: 0.32; }
+  }
+  .title {
+    font-family: 'Pacifico', cursive; font-size: 2.4rem; text-align: center;
+    background: linear-gradient(90deg, #e0407a, #f0882a, #9b59b6, #2980b9);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+    margin-bottom: 0.25rem; position: relative; z-index: 1;
+  }
+  .subtitle { text-align: center; font-size: 0.85rem; color: #b06090; margin-bottom: 1.5rem; position: relative; z-index: 1; }
+  .inputs-row { display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; margin-bottom: 1.2rem; position: relative; z-index: 1; }
+  .input-box { display: flex; flex-direction: column; align-items: center; gap: 0.4rem; }
+  .input-box label { font-size: 0.8rem; font-weight: 700; color: #c0507a; text-transform: uppercase; letter-spacing: 1px; }
+  .input-box input {
+    border: 2.5px solid #f0a0c0; border-radius: 50px; padding: 0.6rem 1.2rem;
+    font-family: 'Nunito', sans-serif; font-size: 1.05rem; font-weight: 600; color: #7a3060;
+    background: rgba(255,255,255,0.85); outline: none; text-align: center;
+    transition: border-color 0.2s, box-shadow 0.2s; width: 180px;
+  }
+  .input-box input:focus { border-color: #e0407a; box-shadow: 0 0 0 3px rgba(224,64,122,0.15); }
+  .heart-sep { font-size: 1.8rem; align-self: center; margin-top: 1.2rem; animation: pulse 1.2s ease-in-out infinite; }
+  @keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.25); } }
+  .btn-wrap { text-align: center; margin-bottom: 1.5rem; position: relative; z-index: 1; }
+  .steps-section {
+    position: relative; z-index: 1; background: #3d1a3a;
+    border-radius: 16px; padding: 1rem 1.2rem; margin-bottom: 1.2rem; border: 2px solid #c060a0;
+  }
+  .steps-title { font-size: 0.78rem; font-weight: 700; color: #f0b0d8; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 0.6rem; text-align: center; }
+  .letter-strip { display: flex; flex-wrap: wrap; gap: 0.5rem; justify-content: center; margin-bottom: 0.4rem; }
+  .letter-tile {
+    width: 38px; height: 38px; border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1rem; font-weight: 700;
+    background: rgba(255,255,255,0.12); border: 2px solid;
+    transition: all 0.35s;
+  }
+  .letter-tile.strikethrough { text-decoration: line-through; opacity: 0.25; background: rgba(255,255,255,0.04); color: #888 !important; border-color: #555 !important; }
+  .letter-tile.winner {
+    border-radius: 50%; width: 44px; height: 44px; font-size: 1.1rem;
+    box-shadow: 0 0 0 5px rgba(255,180,100,0.35);
+    animation: winnerPop 0.5s ease forwards; color: white !important;
+  }
+  @keyframes winnerPop { 0% { transform: scale(0.5); } 70% { transform: scale(1.3); } 100% { transform: scale(1); } }
+  .result-card {
+    position: relative; z-index: 1; text-align: center; padding: 1.2rem 1rem;
+    background: rgba(255,255,255,0.75); border-radius: 20px; border: 2.5px solid #f0a0c0;
+    animation: slideUp 0.5s ease;
+  }
+  @keyframes slideUp { from { transform: translateY(20px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+  .result-emoji { font-size: 2.8rem; margin-bottom: 0.3rem; }
+  .result-word { font-family: 'Pacifico', cursive; font-size: 2rem; }
+  .result-line { font-size: 0.95rem; color: #906070; margin-top: 0.4rem; }
+  .flames-legend { display: flex; gap: 0.5rem; justify-content: center; flex-wrap: wrap; margin-top: 0.8rem; }
+  .legend-pill { padding: 0.3rem 0.8rem; border-radius: 50px; font-size: 0.75rem; font-weight: 700; }
+  .legend-pill.active { color: white; }
+  .legend-pill.inactive { text-decoration: line-through; opacity: 0.45; }
+  .error-msg { position: relative; z-index: 1; text-align: center; color: #d04060; font-size: 0.9rem; font-weight: 600; padding: 0.5rem; animation: shake 0.3s ease; }
+  @keyframes shake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+</style>
+
+<div class="flames-wrap">
+  <div class="bg-hearts" id="bgHearts"></div>
+  <h1 class="title">✨ F.L.A.M.E.S ✨</h1>
+  <p class="subtitle">Find out your relationship — enter both names below!</p>
+  <div class="inputs-row">
+    <div class="input-box">
+      <label>Your Name</label>
+      <input type="text" id="name1" placeholder="e.g. Arjun" maxlength="40" />
+    </div>
+    <span class="heart-sep">💝</span>
+    <div class="input-box">
+      <label>Their Name</label>
+      <input type="text" id="name2" placeholder="e.g. Priya" maxlength="40" />
+    </div>
+  </div>
+  <div class="btn-wrap" id="btnWrap"></div>
+  <div id="errorMsg"></div>
+  <div id="flamesElim" style="display:none" class="steps-section">
+    <div class="steps-title">✦ F · L · A · M · E · S — elimination ✦</div>
+    <div class="letter-strip" id="flamesStrip"></div>
+  </div>
+  <div id="resultDiv" style="display:none" class="result-card">
+    <div class="result-emoji" id="resultEmoji"></div>
+    <div class="result-word" id="resultWord"></div>
+    <div class="result-line" id="resultLine"></div>
+    <div class="flames-legend" id="flamesLegend"></div>
+  </div>
+</div>
+
+<script>
+const FLAMES = ['F','L','A','M','E','S'];
+const FLAMES_COLORS = {
+  F: { bg: '#ff6eb4', label: 'Friends' },
+  L: { bg: '#ffaa44', label: 'Love' },
+  A: { bg: '#c084fc', label: 'Affection' },
+  M: { bg: '#60aaff', label: 'Marriage' },
+  E: { bg: '#4ade80', label: 'Enemies' },
+  S: { bg: '#fb923c', label: 'Siblings' }
+};
+const RESULT_INFO = {
+  F: { emoji: '🤝', desc: 'You two are great Friends!' },
+  L: { emoji: '💕', desc: "It's Love! Aww!" },
+  A: { emoji: '🥰', desc: 'Pure Affection between you two!' },
+  M: { emoji: '💍', desc: 'Marriage is on the cards!' },
+  E: { emoji: '⚡', desc: 'Oops... Enemies alert!' },
+  S: { emoji: '👫', desc: "You're like Siblings!" }
+};
+
+// Build button via JS to fully escape CSS inheritance
+const btn = document.createElement('button');
+btn.onclick = runFlames;
+btn.style.cssText = [
+  'display:inline-block',
+  'padding:0.75rem 2.8rem',
+  'border-radius:50px',
+  'border:none',
+  'background:#9b1a5a',
+  'cursor:pointer',
+  'box-shadow:0 4px 18px rgba(155,26,90,0.55)',
+  'font-family:Pacifico,cursive',
+  'font-size:1.1rem',
+  'color:#ffffff',
+  '-webkit-text-fill-color:#ffffff',
+  'background-image:none',
+  '-webkit-background-clip:unset',
+  'background-clip:unset',
+  'transition:transform 0.15s'
+].join(';');
+btn.textContent = 'Find Out! 🔥';
+btn.onmouseenter = () => { btn.style.background = '#7a1045'; btn.style.transform = 'scale(1.04)'; };
+btn.onmouseleave = () => { btn.style.background = '#9b1a5a'; btn.style.transform = 'scale(1)'; };
+btn.onmousedown = () => { btn.style.transform = 'scale(0.97)'; };
+btn.onmouseup = () => { btn.style.transform = 'scale(1)'; };
+document.getElementById('btnWrap').appendChild(btn);
+
+function spawnHearts() {
+  const c = document.getElementById('bgHearts');
+  c.innerHTML = '';
+  const emojis = ['❤️','💕','💖','💗','💓','💞','🌸','✨','💫'];
+  for (let i = 0; i < 18; i++) {
+    const d = document.createElement('span');
+    d.className = 'heart-float';
+    d.textContent = emojis[Math.floor(Math.random()*emojis.length)];
+    d.style.left = Math.random()*95 + '%';
+    d.style.top = Math.random()*95 + '%';
+    d.style.animationDelay = (Math.random()*4) + 's';
+    d.style.animationDuration = (4 + Math.random()*4) + 's';
+    d.style.fontSize = (0.9 + Math.random()*1.2) + 'rem';
+    c.appendChild(d);
+  }
+}
+
+function runFlames() {
+  const n1 = document.getElementById('name1').value.trim().toLowerCase().replace(/\s/g,'');
+  const n2 = document.getElementById('name2').value.trim().toLowerCase().replace(/\s/g,'');
+  const errDiv = document.getElementById('errorMsg');
+  errDiv.innerHTML = '';
+  if (!n1 || !n2) { errDiv.innerHTML = '<div class="error-msg">💔 Please enter both names!</div>'; return; }
+  if (n1 === n2) { errDiv.innerHTML = '<div class="error-msg">😅 Names are the same — try different names!</div>'; return; }
+
+  let a = n1.split('');
+  let b = n2.split('');
+  for (let i = 0; i < a.length; i++) {
+    const idx = b.indexOf(a[i]);
+    if (idx !== -1) { a[i] = null; b[idx] = null; }
+  }
+  const count = a.filter(x=>x).length + b.filter(x=>x).length;
+
+  const flamesStrip = document.getElementById('flamesStrip');
+  flamesStrip.innerHTML = '';
+  document.getElementById('flamesElim').style.display = 'block';
+  document.getElementById('resultDiv').style.display = 'none';
+
+  FLAMES.forEach(f => {
+    const tile = document.createElement('div');
+    tile.className = 'letter-tile';
+    tile.id = 'ftile_' + f;
+    tile.textContent = f;
+    tile.style.borderColor = FLAMES_COLORS[f].bg;
+    tile.style.color = FLAMES_COLORS[f].bg;
+    flamesStrip.appendChild(tile);
+  });
+
+  let active = [...FLAMES];
+  let idx = 0;
+  let delay = 300;
+
+  const animateStep = () => {
+    if (active.length === 1) { showResult(active[0]); return; }
+    idx = (idx + count - 1) % active.length;
+    const elim = active[idx];
+    setTimeout(() => {
+      document.getElementById('ftile_' + elim).classList.add('strikethrough');
+      active.splice(idx, 1);
+      if (idx === active.length) idx = 0;
+      animateStep();
+    }, delay);
+    delay += 200;
+  };
+  animateStep();
+}
+
+function showResult(winner) {
+  const info = RESULT_INFO[winner];
+  const color = FLAMES_COLORS[winner].bg;
+  document.getElementById('resultEmoji').textContent = info.emoji;
+  const wordEl = document.getElementById('resultWord');
+  wordEl.textContent = FLAMES_COLORS[winner].label;
+  wordEl.style.color = color;
+  document.getElementById('resultLine').textContent = info.desc;
+  const winTile = document.getElementById('ftile_' + winner);
+  if (winTile) {
+    winTile.classList.remove('strikethrough');
+    winTile.classList.add('winner');
+    winTile.style.background = color;
+    winTile.style.borderColor = color;
+  }
+  const legendDiv = document.getElementById('flamesLegend');
+  legendDiv.innerHTML = '';
+  FLAMES.forEach(f => {
+    const pill = document.createElement('div');
+    pill.className = 'legend-pill ' + (f === winner ? 'active' : 'inactive');
+    pill.textContent = f + ' — ' + FLAMES_COLORS[f].label;
+    if (f === winner) { pill.style.background = FLAMES_COLORS[f].bg; }
+    else { pill.style.background = 'rgba(200,160,180,0.15)'; pill.style.color = '#b08090'; }
+    legendDiv.appendChild(pill);
+  });
+  document.getElementById('resultDiv').style.display = 'block';
+}
+
+spawnHearts();
+document.getElementById('name1').addEventListener('keydown', e => { if (e.key==='Enter') document.getElementById('name2').focus(); });
+document.getElementById('name2').addEventListener('keydown', e => { if (e.key==='Enter') runFlames(); });
+</script>
